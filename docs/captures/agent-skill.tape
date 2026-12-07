@@ -8,6 +8,7 @@ Type "mkdir -p ~/.claude/skills/seek"
 Enter
 Type "seek skill > ~/.claude/skills/seek/SKILL.md"
 Enter
+Sleep 500ms
 Type 'seek skill | cmp - ~/.claude/skills/seek/SKILL.md && echo "up to date"'
 Enter
 Sleep 3s

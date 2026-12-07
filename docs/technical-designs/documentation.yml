@@ -54,13 +54,9 @@ design-challenges:
       so a reader without Bun can start it, and seek reaches it in server
       mode. Its answers are deterministic, so pages show exact output and the
       tests compare it.
-  captures-need-a-browser:
+  capture-environment:
     >-
-      VHS renders recordings in a headless Chromium, which needs system
-      libraries a development machine may lack. `scripts/docs/capture.sh`
-      builds `dist/seek` and runs each tape in a container from
-      `docs/captures/Dockerfile`, the pinned VHS image with Node.js, curl and
-      jq added, with a fresh practice server and an empty synthetic home.
+      VHS renders the terminal and uses FFmpeg to encode the recordings. `scripts/docs/capture.sh` builds `dist/seek` and runs each tape in a container from `docs/captures/Dockerfile`, which adds Node.js, curl and jq to the pinned VHS image. Each tape runs with a fresh practice server and an empty synthetic home.
 proposed-design:
   high-level-overview:
     >-

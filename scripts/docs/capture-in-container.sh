@@ -22,7 +22,7 @@ for name in "$@"; do
 
   echo "Recording ${name}..."
   env -i HOME="$HOME" PATH="$bin:/usr/local/bin:/usr/bin:/bin" TERM=xterm-256color LANG=C.UTF-8 \
-    VHS_NO_SANDBOX=true SEEK_DOCS_DIR="$work" \
+    SEEK_DOCS_DIR="$work" \
     vhs "docs/captures/${name}.tape"
 
   kill "$practice" 2>/dev/null || true

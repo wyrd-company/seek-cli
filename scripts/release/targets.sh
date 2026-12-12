@@ -6,6 +6,7 @@
 # macos-arm64. Its archive is seek-<target>.tar.gz, the name the Homebrew
 # formula and the install guide link to.
 
+# shellcheck disable=SC2034 # The scripts that source this file read it.
 APP_NAME="seek"
 
 # Prints the target Bun cross-compiles for.

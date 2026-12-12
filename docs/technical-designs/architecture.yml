@@ -124,14 +124,17 @@ proposed-design:
     >-
       `bun build src/index.ts --compile` produces one native binary.
       `scripts/ci.sh` installs with the frozen lockfile, typechecks, runs the
-      tests, builds the binary, and checks its version and skill output. A
-      version tag runs the Release workflow: `scripts/release.sh` builds
-      `seek-<os>-<arch>.tar.gz` for macOS and Linux on arm64 and x86_64 and
-      attaches them to the GitHub Release, and
-      `scripts/publish-homebrew-tap.sh` writes the Homebrew formula from their
+      tests, builds the binary, and checks its version and skill output. The
+      release chain from Intentional Release's `release-chain` template
+      releases each version tag: `.github/actions/build-release` builds
+      `seek-<os>-<arch>.tar.gz` for macOS and Linux on arm64 and x86_64 with
+      `scripts/release/build-archive.sh`,
+      `.github/actions/smoke-release` runs each archive on a runner of its own
+      platform, the chain attaches them to the GitHub Release, and
+      `.github/actions/homebrew-formula` writes the Homebrew formula from their
       checksums. The Server image workflow builds the `Dockerfile` on pull
       requests and pushes `ghcr.io/wyrd-company/seek-server` for linux/amd64
-      and linux/arm64 on version tags: the binary, cross-compiled with Bun, on
+      and linux/arm64 from the release hook `server-image` at version tags: the binary, cross-compiled with Bun, on
       a distroless non-root base, running `seek serve` with
       `SEEK_SERVER_HOST=0.0.0.0`, and reading
       `/etc/seek/server.yml`.
@@ -142,5 +145,5 @@ proposed-design:
       `<version>`. `seek-docs` versions the published documentation in
       `docs/user/`, projects its `docs-version` into `docs/user/docs.yml`, and
       tags `seek-docs@<version>`. The Publish docs workflow publishes
-      `docs/user/` to wyrd.foo after a successful release, on a docs tag, or
-      by dispatch.
+      `docs/user/` to wyrd.foo as the release hooks `docs` and `product-page`
+      once the GitHub Release serves the release, or by dispatch.

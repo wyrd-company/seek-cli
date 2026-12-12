@@ -257,11 +257,18 @@ Run the same checks as CI locally:
 bun run ci
 ```
 
-Build release archives locally (no tag, publish, or version change):
+Build one release archive locally (no tag, publish, or version change) and
+exercise it, for a target of `macos-arm64`, `macos-x86_64`, `linux-arm64` or
+`linux-x86_64`:
 
 ```sh
-RUN_CI=0 bun run release
+REHEARSAL=true ./scripts/release/build-archive.sh linux-x86_64 dist/release
+mkdir dist/release/linux-x86_64 && tar -xzf dist/release/seek-linux-x86_64.tar.gz -C dist/release/linux-x86_64
+./scripts/release/smoke-archive.sh linux-x86_64 "$(bun -p "require('./package.json').version")" dist/release/linux-x86_64
 ```
+
+The smoke script runs the extracted executable, so it works only for the
+target of the machine it runs on.
 
 ### Versioning and releasing
 
@@ -280,14 +287,22 @@ projection of the release version; the release version itself lives in bare
 5. `intentional tag --plan release-plan.json` creates the annotated release tag
    on that commit. `intentional check` validates configuration and intents.
 
-Pushing the tag runs the release workflow. It builds macOS/Linux ARM64 and
-x86_64 tarballs, publishes them to the GitHub release, then updates
-`Formula/seek-cli.rb` in `github.com/wyrd-company/homebrew-tools`.
-`scripts/release.sh` only builds and publishes artifacts. It reads the version
-from `package.json` and refuses to run when the pushed tag differs from it.
+The release chain from Intentional Release's `release-chain` template
+releases each tag: the Intentional Release GitHub App follows the release from
+its version tag through the workflows in `.github/workflows/`. The chain builds
+macOS and Linux, arm64 and x86_64, archives once with
+`.github/actions/build-release`, tests each archive on a runner of its own
+platform with `.github/actions/smoke-release`, attaches them and a `SHA256SUMS`
+file to the GitHub release, then writes `Formula/seek-cli.rb` with
+`.github/actions/homebrew-formula` and pushes it to
+`github.com/wyrd-company/homebrew-tools`. The release rehearsal runs the builds
+and smoke tests for every pull request and every week. The build reads the
+version from `package.json`, which Bun embeds in the executable, and refuses a
+tag that differs from it; the smoke test checks that `seek --version` prints the
+release unit's version.
 
 The tap publish job expects an SSH deploy key in the repository secret
-`FORMULAE_PUBLISH_KEY` with write access to
+`HOMEBREW_TAP_DEPLOY_KEY` with write access to
 `wyrd-company/homebrew-tools`.
 
 ### Public docs
@@ -307,8 +322,10 @@ edit either by hand. A docs-only change takes a `seek-docs` intent:
 intentional add --release-unit seek-docs:patch --message "..."
 ```
 
-The `Publish docs` workflow calls the wyrd.foo reusable workflow. It runs when
-the `Release` workflow succeeds for a pushed release tag, when a
-`seek-docs@X.Y.Z` tag is pushed, and on manual dispatch with a `ref`. A plain
-push to `main` does not publish. The `Release` and `Server image` workflows run
-only for `X.Y.Z` tags, so a docs tag does not start a release.
+The `Publish docs` workflow calls the wyrd.foo reusable workflow. The release
+chain runs it as the release hooks `docs`, at the `seek-docs@X.Y.Z` tag, and
+`product-page`, at the `X.Y.Z` tag, once the GitHub release serves the release.
+You can dispatch it by hand with a `ref`; it computes without pushing unless you
+clear `dry-run`. A plain push to `main` does not publish. The `Server image`
+workflow builds the container on pull requests, and the release hook
+`server-image` pushes it at the `X.Y.Z` tag.

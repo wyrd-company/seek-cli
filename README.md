@@ -280,26 +280,31 @@ projection of the release version; the release version itself lives in bare
 
 1. `intentional add --release-unit seek-cli:<major|minor|patch> --message "..."`
    records an intent with each user-visible change. Commit it with the change.
-2. `intentional status` shows pending intents and the computed next version.
-3. `intentional plan > release-plan.json` emits the digest-bound release plan.
-4. `intentional apply` bumps `package.json`, writes `CHANGELOG.md`, and consumes
-   the included intents. Commit the result.
-5. `intentional tag --plan release-plan.json` creates the annotated release tag
-   on that commit. `intentional check` validates configuration and intents.
+2. `intentional status` shows pending intents and the computed next version, and
+   `intentional check` validates configuration and intents. Both are read-only.
+3. Merge the change to `main`. When the `CI` workflow passes for that push, the
+   `Version` workflow runs `intentional apply`, which bumps `package.json`,
+   writes `CHANGELOG.md` and consumes the included intents. It commits the
+   result to `main`, creates the annotated release tags with
+   `intentional tag --plan`, and starts the release. Do not run `apply` or `tag`
+   by hand, and do not push a release tag by hand: a tag pushed by hand starts
+   no release.
 
-The release chain from Intentional Release's `release-chain` template
-releases each tag: the Intentional Release GitHub App follows the release from
-its version tag through the workflows in `.github/workflows/`. The chain builds
+The release chain from Intentional Release's `release-chain` template releases
+each tag: the Intentional Release GitHub App follows the release from its
+version tag through the workflows in `.github/workflows/`. The chain builds
 macOS and Linux, arm64 and x86_64, archives once with
 `.github/actions/build-release`, tests each archive on a runner of its own
 platform with `.github/actions/smoke-release`, attaches them and a `SHA256SUMS`
 file to the GitHub release, then writes `Formula/seek-cli.rb` with
 `.github/actions/homebrew-formula` and pushes it to
 `github.com/wyrd-company/homebrew-tools`. The release rehearsal runs the builds
-and smoke tests for every pull request and every week. The build reads the
-version from `package.json`, which Bun embeds in the executable, and refuses a
-tag that differs from it; the smoke test checks that `seek --version` prints the
-release unit's version.
+and smoke tests for each pull request from a branch of this repository, each
+push to `main` and every Monday. A pull request from a fork is not rehearsed
+until its changes reach `main`. The build reads the version from
+`package.json`, which Bun embeds in the executable, and refuses a tag that
+differs from it; the smoke test checks that `seek --version` prints the release
+unit's version.
 
 The tap publish job expects an SSH deploy key in the repository secret
 `HOMEBREW_TAP_DEPLOY_KEY` with write access to

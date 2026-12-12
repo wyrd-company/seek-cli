@@ -1,0 +1,25 @@
+name: Smoke test seek's staged release archive
+description: Runs the seek executable the release chain extracted from a target's archive, on a runner of that target's own platform.
+inputs:
+  target:
+    description: The release target the archive was built for.
+    required: true
+  version:
+    description: The version the staged executable must report.
+    required: true
+  files-directory:
+    description: The folder holding the release's checked files.
+    required: true
+  archive-directory:
+    description: The folder the release chain extracted the target's archive into.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Exercise seek
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        VERSION: ${{ inputs.version }}
+        ARCHIVE: ${{ inputs.archive-directory }}
+      run: ./scripts/release/smoke-archive.sh "$TARGET" "$VERSION" "$ARCHIVE"

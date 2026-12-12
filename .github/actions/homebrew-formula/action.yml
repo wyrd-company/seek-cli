@@ -1,0 +1,31 @@
+name: Write seek's Homebrew formula
+description: Writes the formula that installs seek's release archives.
+inputs:
+  release:
+    description: The release's version tag.
+    required: true
+  version:
+    description: The version the formula installs.
+    required: true
+  files-directory:
+    description: The folder that holds the GitHub Release's files.
+    required: true
+  output:
+    description: The file to write the formula to.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        RELEASE: ${{ inputs.release }}
+        VERSION: ${{ inputs.version }}
+        FILES: ${{ inputs.files-directory }}
+        OUTPUT: ${{ inputs.output }}
+      run: |
+        # The formula's urls use the release tag, and Homebrew reads the version from them; the tag is the version.
+        if [[ "$RELEASE" != "$VERSION" ]]; then
+          echo "::error::The release tag $RELEASE is not the version $VERSION, so the formula would install a different version than it names."
+          exit 1
+        fi
+        ./scripts/release/render-homebrew-formula.sh "$RELEASE" "$FILES" "$OUTPUT"

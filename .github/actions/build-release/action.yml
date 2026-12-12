@@ -1,0 +1,32 @@
+name: Build seek's release archive
+description: Builds seek for one release target and archives it as seek-<target>.tar.gz.
+inputs:
+  target:
+    description: The release target to build, such as macos-arm64, macos-x86_64, linux-arm64 or linux-x86_64.
+    required: true
+  output-directory:
+    description: The folder to write the release archive to.
+    required: true
+  rehearsal:
+    description: >-
+      true when the release chain's rehearsal builds the archive from a commit with no version tag, which skips the check that the tag names the package version.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6  # v2.2.0
+      with:
+        bun-version: 1.4.5
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile
+    - name: Build and archive
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        OUTPUT: ${{ inputs.output-directory }}
+        # Compared in the shell: an expression's == ignores case.
+        REHEARSAL: ${{ inputs.rehearsal }}
+      run: ./scripts/release/build-archive.sh "$TARGET" "$OUTPUT"

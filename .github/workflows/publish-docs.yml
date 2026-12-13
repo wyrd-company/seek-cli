@@ -1,7 +1,9 @@
 # Publishes docs/user/ to wyrd.foo through the wyrd.foo reusable workflow.
 # The release chain runs it as two release hooks, docs (run-docs.yml) at the
 # seek-docs tag and product-page (run-product-page.yml) at the seek-cli
-# version tag, once the GitHub Release serves the release. The docs come from
+# version tag, once the GitHub Release serves the release (a release of the
+# docs alone has no GitHub Release, so docs then starts once publishing may
+# start). The docs come from
 # the ref the hook runs at, and the publisher reads the tag's GitHub Release.
 # A plain push to main does not publish. Dispatch it by hand with a ref and
 # dry-run, which is the default, to compute and commit into a clone of wyrd.foo

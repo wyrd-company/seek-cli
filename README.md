@@ -330,7 +330,9 @@ intentional add --release-unit seek-docs:patch --message "..."
 
 The `Publish docs` workflow calls the wyrd.foo reusable workflow. The release
 chain runs it as the release hooks `docs`, at the `seek-docs@X.Y.Z` tag, and
-`product-page`, at the `X.Y.Z` tag, once the GitHub release serves the release.
+`product-page`, at the `X.Y.Z` tag, once the GitHub release serves the release;
+a release of `seek-docs` alone has no GitHub release, so `docs` then starts once
+publishing may start.
 You can dispatch it by hand with a `ref`; it computes without pushing unless you
 clear `dry-run`. A plain push to `main` does not publish. The `Server image`
 workflow builds the container on pull requests, and the release hook

@@ -25,25 +25,23 @@ runtime.
 
 Each release attaches a `seek` binary for macOS and Linux, on arm64 and
 x86_64, as `seek-<os>-<arch>.tar.gz`, where `<os>` is `macos` or `linux` and
-`<arch>` is `arm64` or `x86_64`. For Linux on x86_64:
+`<arch>` is `arm64` or `x86_64`. For Linux on x86_64, download the archive, check it, then install it. Use one
+release tag for both files; replace `X.Y.Z` with the version you want (macOS has
+`shasum -a 256 --check` in place of `sha256sum --check`):
 
 ```sh
-curl -LO https://github.com/wyrd-company/seek-cli/releases/latest/download/seek-linux-x86_64.tar.gz
+tag=X.Y.Z
+base=https://github.com/wyrd-company/seek-cli/releases/download/$tag
+curl -LO $base/seek-linux-x86_64.tar.gz
+curl -LO $base/SHA256SUMS
+grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check
 tar -xzf seek-linux-x86_64.tar.gz
 sudo install seek /usr/local/bin/seek
 ```
 
-Each release also attaches `SHA256SUMS`, which lists the SHA-256 digest of every
-archive. To check a download before you extract it, fetch the file beside the
-archive and run `sha256sum --check` on the line for your archive (macOS has
-`shasum -a 256 --check`):
-
-```sh
-curl -LO https://github.com/wyrd-company/seek-cli/releases/latest/download/SHA256SUMS
-grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check
-```
-
-Releases before the one that introduced `SHA256SUMS` have no such file.
+Each release attaches `SHA256SUMS`, which lists the SHA-256 digest of every
+archive, so the check above confirms the download is the file the release
+published. Releases before the one that introduced `SHA256SUMS` have no such file.
 
 ## From source
 

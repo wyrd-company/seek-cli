@@ -4,7 +4,9 @@
 # version tag, once the GitHub Release serves the release (a release of the
 # docs alone has no GitHub Release, so docs then starts once publishing may
 # start). The docs come from
-# the ref the hook runs at, and the publisher reads the tag's GitHub Release.
+# the ref the hook runs at, and the publisher reads the product's GitHub
+# Release by its code version, which is the seek-cli release even when the ref
+# is a seek-docs tag.
 # A plain push to main does not publish. Dispatch it by hand with a ref and
 # dry-run, which is the default, to compute and commit into a clone of wyrd.foo
 # without pushing.

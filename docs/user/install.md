@@ -34,9 +34,9 @@ tag=X.Y.Z
 base=https://github.com/wyrd-company/seek-cli/releases/download/$tag
 curl -LO $base/seek-linux-x86_64.tar.gz
 curl -LO $base/SHA256SUMS
-grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check
-tar -xzf seek-linux-x86_64.tar.gz
-sudo install seek /usr/local/bin/seek
+grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check \
+  && tar -xzf seek-linux-x86_64.tar.gz \
+  && sudo install seek /usr/local/bin/seek
 ```
 
 Each release attaches `SHA256SUMS`, which lists the SHA-256 digest of every

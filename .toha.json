@@ -128,7 +128,7 @@
           "homebrew"
         ]
       },
-      "commit": "96585fa3b48c9d6c73cc8d8ace1235645306c8be",
+      "commit": "9db43e73992f533494da8b202cc651354f5d60df",
       "context": {},
       "generated": "2026-12-12T07:41:28.252117113-08:00[America/Los_Angeles]",
       "parts": [],
@@ -199,7 +199,12 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/install/action.yml": {
-          "blob": "4d61a6f6435c787ed7dd33e2124243ec26d40bc1",
+          "blob": "2d7256197a9090adacf5aad786a98ab7403ecd1d",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/install/check-pin.sh": {
+          "blob": "538a97a90f6377b26e66ffd7f05fb0efdc048293",
           "mode": "100644",
           "origin": "toha"
         },
@@ -258,8 +263,18 @@
           "mode": "100644",
           "origin": "toha"
         },
+        ".github/actions/intentional/action.yml": {
+          "blob": "64d80a34f23be5eae7620f8584c5817d8e186706",
+          "mode": "100644",
+          "origin": "toha"
+        },
         ".github/intentional/plan.json": {
           "blob": "a353efb07bb6386ede76e5643addc7186638a7cb",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/intentional/renovate.json": {
+          "blob": "0701f6857d71dcde34dc6b32910922a5c451def0",
           "mode": "100644",
           "origin": "toha"
         },
@@ -274,12 +289,12 @@
           "origin": "toha"
         },
         ".github/workflows/publish-homebrew.yml": {
-          "blob": "5c5f73b7e887d573e76016f12986ee18b1b4243e",
+          "blob": "a58a4bab93dffed88f25a3f9dd61495fa3067f9d",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/rehearse.yml": {
-          "blob": "02c247305cdb9996d3a1082651acd9f5aa63c98a",
+          "blob": "70beb42f9ccf869883e906e48c1b1e84a3390b96",
           "mode": "100644",
           "origin": "toha"
         },
@@ -316,7 +331,7 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@96585fa3b48c9d6c73cc8d8ace1235645306c8be#templates/release-chain"
+      "template": "gh:wyrd-company/intentional-release#templates/release-chain"
     }
   ]
 }

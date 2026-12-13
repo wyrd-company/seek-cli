@@ -306,9 +306,10 @@ until its changes reach `main`. The build reads the version from
 differs from it; the smoke test checks that `seek --version` prints the release
 unit's version.
 
-The tap publish job expects an SSH deploy key in the repository secret
-`HOMEBREW_TAP_DEPLOY_KEY` with write access to
-`wyrd-company/homebrew-tools`.
+The tap publish job pushes with the organization secret
+`FORMULAE_PUBLISH_KEY`, the SSH key with write access to
+`wyrd-company/homebrew-tools` that every product publishing to the tap shares.
+It retries the push when another product commits to the tap first.
 
 ### Public docs
 

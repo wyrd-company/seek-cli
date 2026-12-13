@@ -33,6 +33,18 @@ tar -xzf seek-linux-x86_64.tar.gz
 sudo install seek /usr/local/bin/seek
 ```
 
+Each release also attaches `SHA256SUMS`, which lists the SHA-256 digest of every
+archive. To check a download before you extract it, fetch the file beside the
+archive and run `sha256sum --check` on the line for your archive (macOS has
+`shasum -a 256 --check`):
+
+```sh
+curl -LO https://github.com/wyrd-company/seek-cli/releases/latest/download/SHA256SUMS
+grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check
+```
+
+Releases before the one that introduced `SHA256SUMS` have no such file.
+
 ## From source
 
 Running from source needs [Bun](https://bun.sh) 1.4.4 or later and Git.

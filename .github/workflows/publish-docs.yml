@@ -1,20 +1,13 @@
-# Publishes docs/user/ to wyrd.foo through the wyrd.foo reusable workflow.
-# The release chain runs it as two release hooks, docs (run-docs.yml) at the
-# seek-docs tag and product-page (run-product-page.yml) at the seek-cli
-# version tag, once the GitHub Release serves the release (a release of the
-# docs alone has no GitHub Release, so docs then starts once publishing may
-# start). The docs come from
-# the ref the hook runs at, and the publisher reads the product's GitHub
-# Release by its code version, which is the seek-cli release even when the ref
-# is a seek-docs tag.
-# A plain push to main does not publish. Dispatch it by hand with a ref and
-# dry-run, which is the default, to compute and commit into a clone of wyrd.foo
-# without pushing.
-# Requires org secrets WYRD_TOOLS_DOCS_PUBLISHER_APP_ID / _PRIVATE_KEY.
+# The standalone Release workflow calls this workflow once for each of seek-docs and seek-cli in the release, passing the unit tag as ref. The hooks wait for the GitHub Release when the release carries seek-cli. The publisher uses the code version at ref to look up the GitHub Release. To compute the site changes by hand without pushing, run this workflow with a ref and leave dry-run enabled.
+# Requires the organization secrets WYRD_TOOLS_DOCS_PUBLISHER_APP_ID and WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY.
 name: Publish docs
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
     secrets:
       WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
         required: true

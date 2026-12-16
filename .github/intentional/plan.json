@@ -1,5 +1,4 @@
 {
-  "level": "tracked",
   "targets": {
     "github-release": {
       "kind": "github-release",
@@ -24,13 +23,15 @@
       "release_unit": "seek-docs",
       "follows": [
         "github-release"
-      ]
+      ],
+      "tag_input": "ref"
     },
     "product-page": {
       "release_unit": "seek-cli",
       "follows": [
         "github-release"
-      ]
+      ],
+      "tag_input": "ref"
     },
     "server-image": {
       "release_unit": "seek-cli",
@@ -40,20 +41,14 @@
     }
   },
   "environments": [],
-  "gates": [
-    "all-smoked",
-    "release-order",
-    "publish-verification",
-    "release-complete"
-  ],
   "workflows": {
-    "built": "release.yml",
+    "built": "build.yml",
     "smoked:github-release": "smoke.yml",
     "smoked:homebrew": "smoke.yml",
     "published:github-release": "publish-github-release.yml",
     "published:homebrew": "publish-homebrew.yml",
-    "ran:docs": "run-docs.yml",
-    "ran:product-page": "run-product-page.yml",
-    "ran:server-image": "run-server-image.yml"
+    "ran:docs": "publish-docs.yml",
+    "ran:product-page": "publish-docs.yml",
+    "ran:server-image": "server-image.yml"
   }
 }

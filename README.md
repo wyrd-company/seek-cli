@@ -290,26 +290,11 @@ projection of the release version; the release version itself lives in bare
    by hand, and do not push a release tag by hand: a tag pushed by hand starts
    no release.
 
-The release chain from Intentional Release's `release-chain` template releases
-each tag: the Intentional Release GitHub App follows the release from its
-version tag through the workflows in `.github/workflows/`. The chain builds
-macOS and Linux, arm64 and x86_64, archives once with
-`.github/actions/build-release`, tests each archive on a runner of its own
-platform with `.github/actions/smoke-release`, attaches them and a `SHA256SUMS`
-file to the GitHub release, then writes `Formula/seek-cli.rb` with
-`.github/actions/homebrew-formula` and pushes it to
-`github.com/wyrd-company/homebrew-tools`. The release rehearsal runs the builds
-and smoke tests for each pull request from a branch of this repository, each
-push to `main` and every Monday. A pull request from a fork is not rehearsed
-until its changes reach `main`. The build reads the version from
-`package.json`, which Bun embeds in the executable, and refuses a tag that
-differs from it; the smoke test checks that `seek --version` prints the release
-unit's version.
+The standalone **Release** workflow builds the macOS and Linux archives for arm64 and x86_64, tests each archive on its native runner, publishes the archives and `SHA256SUMS` to GitHub Releases, and updates `Formula/seek-cli.rb` in the `wyrd-company/homebrew-tools` tap. The build reads the version from `package.json`, which Bun embeds in the executable, and checks that it matches the release tag. The smoke test checks that `seek --version` prints the release unit's version.
 
-The tap publish job pushes with the organization secret
-`FORMULAE_PUBLISH_KEY`, the SSH key with write access to
-`wyrd-company/homebrew-tools` that every product publishing to the tap shares.
-It retries the push when another product commits to the tap first.
+The **Release rehearsal** builds and tests the archives for each pull request from a branch of this repository, each push to `main`, and every Monday. A fork's changes are rehearsed when they reach `main`.
+
+The tap publish job uses the organization secret `FORMULAE_PUBLISH_KEY` and retries the push when another product commits to the tap first. To retry a failed release, open its **Release** run under **Actions** and choose **Re-run jobs** → **Re-run failed jobs**. See [Recover a standalone release](https://intentional.foo/docs/release/recover-standalone/) for retry and abandon.
 
 ### Public docs
 
@@ -328,12 +313,6 @@ edit either by hand. A docs-only change takes a `seek-docs` intent:
 intentional add --release-unit seek-docs:patch --message "..."
 ```
 
-The `Publish docs` workflow calls the wyrd.foo reusable workflow. The release
-chain runs it as the release hooks `docs`, at the `seek-docs@X.Y.Z` tag, and
-`product-page`, at the `X.Y.Z` tag, once the GitHub release serves the release;
-a release of `seek-docs` alone has no GitHub release, so `docs` then starts once
-publishing may start.
-You can dispatch it by hand with a `ref`; it computes without pushing unless you
-clear `dry-run`. A plain push to `main` does not publish. The `Server image`
-workflow builds the container on pull requests, and the release hook
-`server-image` pushes it at the `X.Y.Z` tag.
+The **Release** workflow calls **Publish docs** for the `docs` and `product-page` hooks and passes each its own tag. When the release includes `seek-cli`, the hooks wait for its GitHub Release to be public. A docs-only release runs the `docs` hook after the build and smoke jobs. To run the publisher by hand, pass a `ref`. Leave `dry-run` enabled to compute the site changes without pushing.
+
+The **Server image** workflow builds the container on pull requests. The `server-image` release hook pushes it at the Seek CLI version tag.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+### Features
+
+- Verify a downloaded release archive against `SHA256SUMS`, a file each GitHub Release now carries with the SHA-256 digest of every archive.
+- Verify the build provenance of GitHub Release archives with GitHub artifact attestations.
+
 ## 0.4.0
 
 ### Breaking

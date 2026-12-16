@@ -39,8 +39,8 @@ assets:
 products:
   seek:
     name: seek
-    version: 0.4.0
-    docs-version: 0.1.2
+    version: 0.4.1
+    docs-version: 0.1.3
     release-unit: seek-cli
     tagline: Agent-friendly web search, research & scraping.
     blurb: >-

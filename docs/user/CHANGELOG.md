@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Fixes
+
+- Explain how to verify a downloaded release archive with SHA256SUMS in Install seek.
+
 ## 0.1.2
 
 ### Features

@@ -23,11 +23,9 @@ runtime.
 
 ## From a release archive
 
-Each release attaches a `seek` binary for macOS and Linux, on arm64 and
-x86_64, as `seek-<os>-<arch>.tar.gz`, where `<os>` is `macos` or `linux` and
-`<arch>` is `arm64` or `x86_64`. For Linux on x86_64, download the archive, check it, then install it. Use one
-release tag for both files; replace `X.Y.Z` with the version you want (macOS has
-`shasum -a 256 --check` in place of `sha256sum --check`):
+Each release attaches a `seek` binary for macOS and Linux, on arm64 and x86_64, as `seek-<os>-<arch>.tar.gz`, where `<os>` is `macos` or `linux` and `<arch>` is `arm64` or `x86_64`.
+
+For Linux on x86_64, download the archive, verify it, then install it. Replace `X.Y.Z` with the version you want and use the same tag for both downloads. On macOS, use `shasum -a 256 --check` in place of `sha256sum --check`.
 
 ```sh
 tag=X.Y.Z
@@ -39,9 +37,7 @@ grep seek-linux-x86_64.tar.gz SHA256SUMS | sha256sum --check \
   && sudo install seek /usr/local/bin/seek
 ```
 
-Each release attaches `SHA256SUMS`, which lists the SHA-256 digest of every
-archive, so the check above confirms the download is the file the release
-published. Releases before the one that introduced `SHA256SUMS` have no such file.
+Releases published through the release chain include `SHA256SUMS` with a SHA-256 digest for each archive. Use it to check that the download matches the published file.
 
 ## From source
 

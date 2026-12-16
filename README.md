@@ -294,7 +294,7 @@ The standalone **Release** workflow builds the macOS and Linux archives for arm6
 
 The **Release rehearsal** builds and tests the archives for each pull request from a branch of this repository, each push to `main`, and every Monday. A fork's changes are rehearsed when they reach `main`.
 
-The tap publish job uses the organization secret `FORMULAE_PUBLISH_KEY` and retries the push when another product commits to the tap first. To retry a failed release, open its **Release** run under **Actions** and choose **Re-run jobs** → **Re-run failed jobs**. See [Recover a standalone release](https://intentional.foo/docs/release/recover-standalone/) for retry and abandon.
+The tap publish job uses the organization secret `FORMULAE_PUBLISH_KEY` and retries the push when another product commits to the tap first. To retry a failed release, open its **Release** run under **Actions** and choose **Re-run jobs** → **Re-run failed jobs**. See [GitHub's guide to re-running failed jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) for the controls. To move on from a release, open **Abandon release** under **Actions**, run it on the default branch, and enter the release's version tag.
 
 ### Public docs
 

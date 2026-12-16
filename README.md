@@ -257,11 +257,18 @@ Run the same checks as CI locally:
 bun run ci
 ```
 
-Build release archives locally (no tag, publish, or version change):
+Build one release archive locally (no tag, publish, or version change) and
+exercise it, for a target of `macos-arm64`, `macos-x86_64`, `linux-arm64` or
+`linux-x86_64`:
 
 ```sh
-RUN_CI=0 bun run release
+REHEARSAL=true ./scripts/release/build-archive.sh linux-x86_64 dist/release
+mkdir dist/release/linux-x86_64 && tar -xzf dist/release/seek-linux-x86_64.tar.gz -C dist/release/linux-x86_64
+./scripts/release/smoke-archive.sh linux-x86_64 "$(bun -p "require('./package.json').version")" dist/release/linux-x86_64
 ```
+
+The smoke script runs the extracted executable, so it works only for the
+target of the machine it runs on.
 
 ### Versioning and releasing
 
@@ -273,22 +280,21 @@ projection of the release version; the release version itself lives in bare
 
 1. `intentional add --release-unit seek-cli:<major|minor|patch> --message "..."`
    records an intent with each user-visible change. Commit it with the change.
-2. `intentional status` shows pending intents and the computed next version.
-3. `intentional plan > release-plan.json` emits the digest-bound release plan.
-4. `intentional apply` bumps `package.json`, writes `CHANGELOG.md`, and consumes
-   the included intents. Commit the result.
-5. `intentional tag --plan release-plan.json` creates the annotated release tag
-   on that commit. `intentional check` validates configuration and intents.
+2. `intentional status` shows pending intents and the computed next version, and
+   `intentional check` validates configuration and intents. Both are read-only.
+3. Merge the change to `main`. When the `CI` workflow passes for that push, the
+   `Version` workflow runs `intentional apply`, which bumps `package.json`,
+   writes `CHANGELOG.md` and consumes the included intents. It commits the
+   result to `main`, creates the annotated release tags with
+   `intentional tag --plan`, and starts the release. Do not run `apply` or `tag`
+   by hand, and do not push a release tag by hand: a tag pushed by hand starts
+   no release.
 
-Pushing the tag runs the release workflow. It builds macOS/Linux ARM64 and
-x86_64 tarballs, publishes them to the GitHub release, then updates
-`Formula/seek-cli.rb` in `github.com/wyrd-company/homebrew-tools`.
-`scripts/release.sh` only builds and publishes artifacts. It reads the version
-from `package.json` and refuses to run when the pushed tag differs from it.
+The standalone **Release** workflow builds the macOS and Linux archives for arm64 and x86_64, tests each archive on its native runner, publishes the archives and `SHA256SUMS` to GitHub Releases, and updates `Formula/seek-cli.rb` in the `wyrd-company/homebrew-tools` tap. The build reads the version from `package.json`, which Bun embeds in the executable, and checks that it matches the release tag. The smoke test checks that `seek --version` prints the release unit's version.
 
-The tap publish job expects an SSH deploy key in the repository secret
-`FORMULAE_PUBLISH_KEY` with write access to
-`wyrd-company/homebrew-tools`.
+The **Release rehearsal** builds and tests the archives for each pull request from a branch of this repository, each push to `main`, and every Monday. A fork's changes are rehearsed when they reach `main`.
+
+The tap publish job uses the organization secret `FORMULAE_PUBLISH_KEY` and retries the push when another product commits to the tap first. To retry a failed release, open its **Release** run under **Actions** and choose **Re-run jobs** → **Re-run failed jobs**. See [GitHub's guide to re-running failed jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) for the controls. To move on from a release, open **Abandon release** under **Actions**, run it on the default branch, and enter the release's version tag.
 
 ### Public docs
 
@@ -307,8 +313,6 @@ edit either by hand. A docs-only change takes a `seek-docs` intent:
 intentional add --release-unit seek-docs:patch --message "..."
 ```
 
-The `Publish docs` workflow calls the wyrd.foo reusable workflow. It runs when
-the `Release` workflow succeeds for a pushed release tag, when a
-`seek-docs@X.Y.Z` tag is pushed, and on manual dispatch with a `ref`. A plain
-push to `main` does not publish. The `Release` and `Server image` workflows run
-only for `X.Y.Z` tags, so a docs tag does not start a release.
+The **Release** workflow calls **Publish docs** for the `docs` and `product-page` hooks and passes each its own tag. When the release includes `seek-cli`, the hooks wait for its GitHub Release to be public. A docs-only release runs the `docs` hook after the build and smoke jobs. To run the publisher by hand, pass a `ref`. Leave `dry-run` enabled to compute the site changes without pushing.
+
+The **Server image** workflow builds the container on pull requests. The `server-image` release hook pushes it at the Seek CLI version tag.

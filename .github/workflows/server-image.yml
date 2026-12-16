@@ -1,5 +1,4 @@
-# Builds the seek-server container image. Pull requests build only; release
-# tags (the same tags that cut a CLI release, not docs tags) push to GHCR.
+# Pull requests build the seek-server image. The standalone Release workflow calls this hook at the seek-cli version tag and pushes the image to GHCR.
 name: Server image
 
 on:
@@ -12,9 +11,7 @@ on:
       - src/**
       - skills/**
       - .github/workflows/server-image.yml
-  push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+*"
+  workflow_call:
   workflow_dispatch: {}
 
 permissions:

@@ -1,19 +1,18 @@
-# Publishes docs/user/ to wyrd.foo through the wyrd.foo reusable workflow:
-# when the Release workflow succeeds for a pushed release tag, on a push of a
-# docs tag, and by dispatch for an existing tag or commit. The docs come from
-# the ref. A plain push to main does not publish. The publisher reads the
-# release tag's GitHub Release, which the Release workflow creates, so a
-# release publishes only after that workflow succeeds.
-# Requires org secrets WYRD_TOOLS_DOCS_PUBLISHER_APP_ID / _PRIVATE_KEY.
+# The standalone Release workflow calls this workflow once for each of seek-docs and seek-cli in the release, passing the unit tag as ref. The hooks wait for the GitHub Release when the release carries seek-cli. The publisher uses the code version at ref to look up the GitHub Release. To compute the site changes by hand without pushing, run this workflow with a ref and leave dry-run enabled.
+# Requires the organization secrets WYRD_TOOLS_DOCS_PUBLISHER_APP_ID and WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY.
 name: Publish docs
 
 on:
-  workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [ Release ]
-    types: [ completed ]
-  push:
-    tags:
-      - "seek-docs@*"
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
+        required: true
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       ref:
@@ -36,28 +35,26 @@ on:
         description: For example "New MCP server"; default "New release"
         type: string
         default: ""
+      dry-run:
+        description: Compute and commit into a clone of wyrd.foo, without pushing
+        type: boolean
+        default: true
 
 permissions: {}
 
 jobs:
   publish:
     name: Publish to wyrd.foo
-    # The Release workflow runs only for release tags, so a successful run
-    # from a push names a release tag as its head branch.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_repository.full_name == github.repository)
     permissions:
       contents: read
     uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@v2
     with:
-      ref: ${{ inputs.ref || github.event.workflow_run.head_branch || github.ref_name }}
+      ref: ${{ inputs.ref || github.ref_name }}
       feature: ${{ inputs.feature || false }}
       feature-product: ${{ inputs.feature-product || '' }}
       feature-days: ${{ inputs.feature-days || '14' }}
       feature-reason: ${{ inputs.feature-reason || '' }}
+      dry-run: ${{ inputs.dry-run || false }}
     secrets:
       WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}

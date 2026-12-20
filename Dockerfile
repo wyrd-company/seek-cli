@@ -19,7 +19,7 @@ RUN case "$TARGETARCH" in \
       arm64) target=bun-linux-arm64 ;; \
       *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
     esac \
- && bun build src/index.ts --production --compile --target="$target" --outfile /out/seek
+ && bun build src/index.ts --compile --target="$target" --outfile /out/seek
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 LABEL org.opencontainers.image.title="seek-server" \

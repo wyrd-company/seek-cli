@@ -13,7 +13,7 @@
     "docs:capture": "./scripts/docs/capture.sh",
     "docs:check": "bun scripts/docs/check.ts",
     "docs:reference": "bun scripts/docs/reference.ts",
-    "build": "bun build src/index.ts --production --compile --outfile dist/seek",
+    "build": "bun build src/index.ts --compile --outfile dist/seek",
     "build:js": "bun build src/index.ts --target=bun --outfile dist/seek.js",
     "test": "bun test tests/*.test.ts",
     "test:live": "RUN_LIVE_TESTS=1 bun test tests/live",

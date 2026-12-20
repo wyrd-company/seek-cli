@@ -50,7 +50,7 @@ staging="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/seek-build.XXXXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 
 echo "Building seek $version for $target..."
-bun build src/index.ts --compile --target="$bun_target" --outfile "$staging/$APP_NAME"
+bun build src/index.ts --production --compile --target="$bun_target" --outfile "$staging/$APP_NAME"
 chmod 755 "$staging/$APP_NAME"
 
 mkdir -p "$output"

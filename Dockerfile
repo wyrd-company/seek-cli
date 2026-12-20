@@ -4,7 +4,7 @@
 
 # Build on the native platform and cross-compile, so multi-arch images don't
 # need emulation.
-FROM --platform=$BUILDPLATFORM oven/bun:1.5.0 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS build
 ARG TARGETARCH
 WORKDIR /src
 COPY package.json bun.lock ./
@@ -19,7 +19,7 @@ RUN case "$TARGETARCH" in \
       arm64) target=bun-linux-arm64 ;; \
       *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
     esac \
- && bun build src/index.ts --compile --target="$target" --outfile /out/seek
+ && bun build src/index.ts --production --compile --target="$target" --outfile /out/seek
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 LABEL org.opencontainers.image.title="seek-server" \

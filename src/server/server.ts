@@ -150,6 +150,7 @@ export function startServer(opts: StartServerOptions): ReturnType<typeof Bun.ser
   return Bun.serve({
     hostname: opts.hostname,
     port: opts.port,
+    development: false,
     fetch(req, server) {
       // Deep research calls can stay quiet for minutes; don't drop them.
       if (req.url.includes(PROXY_PREFIX)) server.timeout(req, 0);

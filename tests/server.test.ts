@@ -68,7 +68,8 @@ afterEach(() => {
 });
 
 describe("seek serve proxy", () => {
-  test("serves an unauthenticated health check", async () => {
+  test("serves an unauthenticated health check in production mode", async () => {
+    expect(seekServer.development).toBe(false);
     const res = await fetch(`${base}/healthz`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: "ok" });

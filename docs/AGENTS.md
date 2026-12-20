@@ -29,7 +29,7 @@ Change a definition and the code together; the tests fail when they disagree. Pu
 
 ## Check
 
-Run the tests with Bun 1.4.5 after any change to a definition:
+Run the tests with the [Bun version used by CI](../.github/workflows/ci.yml) after any change to a definition:
 
 ```sh
 bun run test

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+### Fixes
+
+- Docs-only releases now publish their release notes on GitHub.
+
 ## 0.1.3
 
 ### Fixes

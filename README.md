@@ -313,6 +313,6 @@ edit either by hand. A docs-only change takes a `seek-docs` intent:
 intentional add --release-unit seek-docs:patch --message "..."
 ```
 
-The **Release** workflow calls **Publish docs** for the `docs` and `product-page` hooks and passes each its own tag. When the release includes `seek-cli`, the hooks wait for its GitHub Release to be public. A docs-only release runs the `docs` hook after the build and smoke jobs. To run the publisher by hand, pass a `ref`. Leave `dry-run` enabled to compute the site changes without pushing.
+The **Release** workflow calls **Publish docs** for the `docs` and `product-page` hooks and passes each its own tag. When the release includes `seek-cli`, the hooks wait for its GitHub Release to be public. A docs-only release publishes its notes on GitHub at the `seek-docs` tag after the `docs` hook succeeds. GitHub’s Latest label stays with the CLI release. To run the publisher by hand, pass a `ref`. Leave `dry-run` enabled to compute the site changes without pushing.
 
 The **Server image** workflow builds the container on pull requests. The `server-image` release hook pushes it at the Seek CLI version tag.

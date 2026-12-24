@@ -23,8 +23,7 @@ release-units:
       primary:
         role: primary
         template: '{version}'
-  # The public docs release on their own, so the docs footer can say which
-  # docs describe which seek version. Docs units are tag-only.
+  # The public docs have their own version so the footer can identify which docs describe which Seek version. A docs-only release publishes its notes on GitHub after the docs publish hook succeeds.
   seek-docs:
     path: docs/user
     depends-on:

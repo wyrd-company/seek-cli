@@ -16,6 +16,15 @@
         "path": "Formula/seek-cli.rb",
         "repository": "wyrd-company/homebrew-tools"
       }
+    },
+    "ghcr": {
+      "kind": "ghcr",
+      "release_unit": "seek-cli",
+      "follows": [],
+      "consumer_path": {
+        "image": "wyrd-company/seek-server",
+        "registry": "ghcr.io"
+      }
     }
   },
   "hooks": {
@@ -32,12 +41,6 @@
         "github-release"
       ],
       "tag_input": "ref"
-    },
-    "server-image": {
-      "release_unit": "seek-cli",
-      "follows": [
-        "github-release"
-      ]
     }
   },
   "environments": [],
@@ -45,10 +48,11 @@
     "built": "build.yml",
     "smoked:github-release": "smoke.yml",
     "smoked:homebrew": "smoke.yml",
+    "smoked:ghcr": "smoke.yml",
     "published:github-release": "publish-github-release.yml",
     "published:homebrew": "publish-homebrew.yml",
+    "published:ghcr": "publish-ghcr.yml",
     "ran:docs": "publish-docs.yml",
-    "ran:product-page": "publish-docs.yml",
-    "ran:server-image": "server-image.yml"
+    "ran:product-page": "publish-docs.yml"
   }
 }

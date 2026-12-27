@@ -60,6 +60,7 @@ jobs:
       contents: write # stages the files on the draft GitHub Release
       id-token: write # attests the staged files' build provenance in a public repository
       attestations: write
+      packages: write # pushes candidate images and OCI build provenance to GHCR
     uses: ./.github/workflows/build.yml
     with:
       release: ${{ inputs.release }}
@@ -71,6 +72,7 @@ jobs:
       fromJSON(inputs.plan).targets['github-release'].kind == 'github-release'
     permissions:
       contents: write # GitHub lists draft releases only to callers with push access.
+      packages: read # pulls candidate container images from GHCR for smoke testing.
     uses: ./.github/workflows/smoke.yml
     with:
       release: ${{ inputs.release }}
@@ -84,14 +86,29 @@ jobs:
       fromJSON(inputs.plan).targets['homebrew'].kind == 'homebrew'
     permissions:
       contents: write # GitHub lists draft releases only to callers with push access.
+      packages: read # pulls candidate container images from GHCR for smoke testing.
     uses: ./.github/workflows/smoke.yml
     with:
       release: ${{ inputs.release }}
       step: "smoked:homebrew"
       staged: ${{ needs.build.outputs.staged }}
 
+  smoke-ghcr:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['ghcr'].kind == 'ghcr'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+      packages: read # pulls candidate container images from GHCR for smoke testing.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:ghcr"
+      staged: ${{ needs.build.outputs.staged }}
+
   publish-github-release:
-    needs: [claim, build, smoke-github-release, smoke-homebrew]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).targets['github-release'].kind == 'github-release'
@@ -103,7 +120,7 @@ jobs:
       staged: ${{ needs.build.outputs.staged }}
 
   publish-homebrew:
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr, publish-github-release]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).targets['homebrew'].kind == 'homebrew'
@@ -116,8 +133,21 @@ jobs:
     secrets:
       FORMULAE_PUBLISH_KEY: ${{ secrets.FORMULAE_PUBLISH_KEY }}
 
+  publish-ghcr:
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['ghcr'].kind == 'ghcr'
+    permissions:
+      contents: write
+      packages: write # tags the verified container digest on GHCR
+    uses: ./.github/workflows/publish-ghcr.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+
   hook-docs:
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr, publish-github-release]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['docs'].release_unit == 'seek-docs'
@@ -131,7 +161,7 @@ jobs:
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
 
   hook-product-page:
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr, publish-github-release]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['product-page'].release_unit == 'seek-cli'
@@ -144,25 +174,15 @@ jobs:
       WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
 
-  hook-server-image:
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release]
-    if: >-
-      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
-      fromJSON(inputs.plan).hooks['server-image'].release_unit == 'seek-cli'
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/server-image.yml
-
   publish-notes:
     name: Publish the GitHub Release
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release, publish-homebrew, hook-docs, hook-product-page, hook-server-image]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr, publish-github-release, publish-homebrew, publish-ghcr, hook-docs, hook-product-page]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       !fromJSON(inputs.plan).targets['github-release']
     runs-on: ubuntu-latest
     permissions:
-      contents: write # deletes the staged files from the draft GitHub Release and makes it public
+      contents: write # publishes the GitHub Release and removes staged files by default
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,7 +197,7 @@ jobs:
 
   end:
     name: End the release
-    needs: [claim, build, smoke-github-release, smoke-homebrew, publish-github-release, publish-homebrew, hook-docs, hook-product-page, hook-server-image, publish-notes]
+    needs: [claim, build, smoke-github-release, smoke-homebrew, smoke-ghcr, publish-github-release, publish-homebrew, publish-ghcr, hook-docs, hook-product-page, publish-notes]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest

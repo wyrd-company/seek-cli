@@ -21,6 +21,9 @@ function helpFromCli(path: string[]): { exitCode: number; stdout: string } {
     stdout: "pipe",
     stderr: "pipe",
   });
+  if (result.exitCode === null) {
+    throw new Error(`Seek was terminated by a signal: ${new TextDecoder().decode(result.stderr)}`);
+  }
   return { exitCode: result.exitCode, stdout: new TextDecoder().decode(result.stdout) };
 }
 

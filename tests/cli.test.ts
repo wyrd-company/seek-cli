@@ -25,11 +25,15 @@ function cli(args: string[], settings: Record<string, string> = {}): CliResult {
     stdout: "pipe",
     stderr: "pipe",
   });
+  const stderr = new TextDecoder().decode(result.stderr);
+  if (result.exitCode === null) {
+    throw new Error(`Seek was terminated by a signal: ${stderr}`);
+  }
 
   return {
     exitCode: result.exitCode,
     stdout: new TextDecoder().decode(result.stdout),
-    stderr: new TextDecoder().decode(result.stderr),
+    stderr,
   };
 }
 
